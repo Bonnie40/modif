@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRB Status Checker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f0f0f0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #000;
+      padding: 1em 0;
+      color: white;
+    }
+
+    nav {
+      background-color: #222;
+      padding: 0.5em;
+    }
+
+    nav a {
+      color: white;
+      margin: 0 1em;
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    header img {
+      width: 150px;
+      height: auto;
+    }
+
+    section {
+      margin: 2em auto;
+      width: 90%;
+      max-width: 600px;
+      background-color: white;
+      padding: 2em;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 80%;
+      padding: 0.5em;
+      margin: 0.5em 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .password-container {
+      position: relative;
+      width: 80%;
+      margin: 0.5em auto;
+    }
+
+    .password-container input {
+      width: 100%;
+      padding-right: 2.5em;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+
+    button {
+      padding: 0.7em 2em;
+      border: none;
+      border-radius: 5px;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    #login-section,
+    #profile-section,
+    #payment-section,
+    #option-section,
+    #request-section,
+    #about-section,
+    #register-section,
+    #register-form-section,
+    #login-form-section,
+    #logout-confirm-section,
+    #status-section,
+    #mpesa-section,
+    #thankyou-section {
+      display: none;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img src="/mnt/data/Screenshot 2025-08-03 133600.png" alt="CRB Logo">
+    <h1>CRB Status Checker</h1>
+  </header>
+
+  <nav>
+    <a href="#" onclick="navigate('register-section')">Home</a>
+    <a href="#" onclick="navigate('about-section')">About Us</a>
+    <a href="#" onclick="navigate('profile-section')">Profile</a>
+    <a href="#" onclick="showLogoutConfirm()">Logout</a>
+  </nav>
+
+  <section id="register-section">
+    <h2>Welcome to CRB Status Checker</h2>
+    <p>Please register or login to begin.</p>
+    <button onclick="navigate('register-form-section')">Register</button>
+    <button onclick="navigate('login-form-section')">Login</button>
+  </section>
+
+  <section id="register-form-section">
+    <h2>Register</h2>
+    <input type="text" id="reg-name" placeholder="Full Name" required><br>
+    <input type="email" id="reg-email" placeholder="Email" required><br>
+    <input type="text" id="reg-phone" placeholder="Phone Number" required><br>
+    <input type="text" id="reg-id" placeholder="ID Number" required><br>
+    <div class="password-container">
+      <input type="password" id="reg-password" placeholder="Password" required>
+      <span class="toggle-password" onclick="togglePassword('reg-password')">👁️</span>
+    </div>
+    <button onclick="registerUser()">Submit Registration</button>
+  </section>
+
+  <section id="login-form-section">
+    <h2>Login</h2>
+    <input type="email" id="login-email" placeholder="Email" required><br>
+    <div class="password-container">
+      <input type="password" id="login-password" placeholder="Password" required>
+      <span class="toggle-password" onclick="togglePassword('login-password')">👁️</span>
+    </div>
+    <button onclick="loginUser()">Submit Login</button>
+  </section>
+
+  <section id="about-section">
+    <h2>About Us</h2>
+    <p>Welcome to the CRB Status Checker platform. We help you verify your credit status quickly and securely.</p>
+  </section>
+
+  <section id="profile-section">
+    <h2>Your Profile</h2>
+    <p id="profile-info">No profile loaded.</p>
+    <button onclick="navigate('payment-section')">Check CRB Status</button>
+  </section>
+
+  <section id="payment-section">
+    <h2>Service Fee Payment</h2>
+    <p>To check your CRB status, please pay the service fee to:</p>
+    <p><strong>Till Name:</strong> Platinum Solutions</p>
+    <p><strong>Till Number:</strong> <span id="till-number">8566678</span> <button onclick="copyTillNumber()">Copy</button></p>
+    <p id="amount-display"><strong>Amount:</strong> Ksh <span id="fee-amount"></span></p>
+    <button onclick="navigate('mpesa-section')">I Have Paid</button>
+  </section>
+
+  <section id="mpesa-section">
+    <h2>MPESA Confirmation</h2>
+    <p>Please paste your MPESA payment message for verification:</p>
+    <input type="text" id="mpesa-message" placeholder="Paste MPESA Message" required><br>
+    <button onclick="validateMpesaMessage()">Submit Message</button>
+  </section>
+
+  <section id="status-section">
+    <h2>CRB Status Results</h2>
+    <input type="text" id="status-id-input" placeholder="Enter your ID Number" required><br>
+    <button onclick="checkStatusById()">Check Status</button>
+    <div id="status-result"></div>
+  </section>
+
+  <section id="logout-confirm-section">
+    <h2>Are you sure you want to logout?</h2>
+    <button onclick="confirmLogout(true)">Yes</button>
+    <button onclick="confirmLogout(false)">No</button>
+  </section>
+
+  <section id="thankyou-section">
+    <h2 id="thankyou-message"></h2>
+  </section>
+
+  <script>
+    let dynamicFee = 0;
+    let currentUserId = null;
+
+    function navigate(sectionId) {
+      document.querySelectorAll('section').forEach(s => s.style.display = 'none');
+      const section = document.getElementById(sectionId);
+      if (sectionId === 'payment-section') {
+        dynamicFee = Math.floor(Math.random() * (278 - 155 + 1)) + 155;
+        document.getElementById("fee-amount").textContent = dynamicFee;
+      }
+      if (section) {
+        section.style.display = 'block';
+      } else {
+        alert('Section not found: ' + sectionId);
+      }
+    }
+
+    function copyTillNumber() {
+      const tillText = document.getElementById("till-number").textContent;
+      navigator.clipboard.writeText(tillText).then(() => {
+        alert("Till number copied to clipboard!");
+      }, err => {
+        alert("Failed to copy till number.");
+      });
+    }
+
+    function showLogoutConfirm() {
+      navigate('logout-confirm-section');
+    }
+
+    function confirmLogout(confirm) {
+      if (confirm) {
+        const user = JSON.parse(localStorage.getItem('crb_user'));
+        const name = user?.name || "User";
+        document.getElementById("thankyou-message").textContent = `Thank you ${name} for using our service.`;
+        localStorage.removeItem('crb_current_user');
+        currentUserId = null;
+        navigate('thankyou-section');
+      } else {
+        navigate('profile-section');
+      }
+    }
+
+    function togglePassword(id) {
+      const field = document.getElementById(id);
+      if (field.type === "password") {
+        field.type = "text";
+      } else {
+        field.type = "password";
+      }
+    }
+
+    function registerUser() {
+      const name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const phone = document.getElementById('reg-phone').value;
+      const id = document.getElementById('reg-id').value;
+      const password = document.getElementById('reg-password').value;
+
+      if (!name || !email || !phone || !id || !password) {
+        return alert("Please fill in all registration fields.");
+      }
+
+      const user = { name, email, phone, id, password };
+      localStorage.setItem('crb_user', JSON.stringify(user));
+      localStorage.setItem('crb_current_user', email);
+      currentUserId = id;
+      alert("Registration successful!");
+      showProfile(user);
+      navigate('profile-section');
+    }
+
+    function loginUser() {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const storedUser = JSON.parse(localStorage.getItem('crb_user'));
+
+      if (!email || !password) {
+        return alert("Please fill in all login fields.");
+      }
+
+      if (!storedUser || storedUser.email !== email || storedUser.password !== password) {
+        return alert("Invalid credentials");
+      }
+
+      localStorage.setItem('crb_current_user', email);
+      currentUserId = storedUser.id;
+      alert("Login successful!");
+      showProfile(storedUser);
+      navigate('profile-section');
+    }
+
+    function showProfile(user) {
+      const profileDiv = document.getElementById('profile-info');
+      profileDiv.innerHTML = `<p>Name: ${user.name}</p><p>Email: ${user.email}</p><p>Phone: ${user.phone}</p><p>ID: ${user.id}</p>`;
+    }
+
+    function validateMpesaMessage() {
+      const msg = document.getElementById('mpesa-message').value.trim();
+      if (!msg) {
+        alert("MPESA message is required.");
+      } else {
+        navigate('status-section');
+      }
+    }
+
+    function checkStatusById() {
+      const id = document.getElementById('status-id-input').value.trim();
+
+      if (!id) {
+        return alert("Please enter an ID number.");
+      }
+
+      if (id !== currentUserId) {
+        return alert("ID number does not match your registered ID.");
+      }
+
+      let status;
+      const lastDigit = parseInt(id.slice(-1));
+
+      if (!isNaN(lastDigit)) {
+        if (lastDigit % 2 === 0) {
+          status = "Cleared";
+        } else if (lastDigit % 2 === 1) {
+          status = "CRB Listed";
+        }
+      } else {
+        status = "Pending";
+      }
+
+      document.getElementById("status-result").innerHTML = `<h3>Your CRB Status: ${status}</h3>`;
+    }
+
+    window.onload = () => {
+      const currentUser = localStorage.getItem('crb_current_user');
+      const storedUser = JSON.parse(localStorage.getItem('crb_user'));
+      if (currentUser && storedUser && storedUser.email === currentUser) {
+        currentUserId = storedUser.id;
+        showProfile(storedUser);
+        navigate('profile-section');
+      } else {
+        navigate('register-section');
+      }
+    };
+  </script>
+</body>
+
+</html>
